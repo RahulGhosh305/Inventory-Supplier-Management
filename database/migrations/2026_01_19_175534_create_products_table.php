@@ -17,7 +17,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->integer('price');
             $table->integer('quantity');
-            $table->unsignedBigInteger('supplier_id'); // Supplier ID
+            $table->unsignedBigInteger('supplier_id');
             $table->timestamps();
         });
     }

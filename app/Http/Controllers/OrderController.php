@@ -16,7 +16,7 @@ class OrderController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Orders retrieved successfully',
+            'message' => 'Orders Retrieved Successfully',
             'orders' => $orders,
         ], 200);
     }
@@ -38,7 +38,7 @@ class OrderController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Order created successfully',
+            'message' => 'Order Created Successfully',
             'order' => $order,
         ], 201);
     }
@@ -52,13 +52,13 @@ class OrderController extends Controller
         if (! $order) {
             return response()->json([
                 'success' => false,
-                'message' => 'Order not found',
+                'message' => 'Order Not Found',
             ], 404);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Single Order retrieved successfully',
+            'message' => 'Single Order Retrieved Successfully',
             'order' => $order,
         ], 200);
     }
@@ -72,7 +72,7 @@ class OrderController extends Controller
         if (! $order) {
             return response()->json([
                 'success' => false,
-                'message' => 'Order not found',
+                'message' => 'Order Not Found',
             ], 404);
         }
 
@@ -87,7 +87,7 @@ class OrderController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Order updated successfully',
+            'message' => 'Order Updated Successfully',
             'order' => $order,
         ], 200);
     }
@@ -99,12 +99,12 @@ class OrderController extends Controller
     {
         $order = Order::find($id);
         if (! $order) {
-            return response()->json(['message' => 'Order not found'], 404);
+            return response()->json(['message' => 'Order Not Found'], 404);
         }
         $order->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Order deleted successfully'], 200);
+            'message' => 'Order Deleted Successfully'], 200);
     }
 }

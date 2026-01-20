@@ -17,20 +17,20 @@ class SupplierController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Suppliers retrieved successfully',
+                'message' => 'Suppliers Retrieved Successfully',
                 'suppliers' => $suppliers,
             ], 200);
 
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Error occurred',
+                'message' => 'Error Occurred',
                 'error' => $e->getMessage(),
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Suppliers retrieved successfully',
+            'message' => 'Suppliers Retrieved Successfully',
             'suppliers' => $suppliers,
         ], 200);
 
@@ -52,12 +52,12 @@ class SupplierController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Supplier created successfully',
+                'message' => 'Supplier Created Successfully',
                 'supplier' => $supplier,
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Error occurred',
+                'message' => 'Error Occurred',
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -70,12 +70,12 @@ class SupplierController extends Controller
     {
         $supplier = Supplier::find($id);
         if (! $supplier) {
-            return response()->json(['message' => 'Supplier not found'], 404);
+            return response()->json(['message' => 'Supplier Not Found'], 404);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Single Supplier retrieved successfully',
+            'message' => 'Single Supplier Retrieved Successfully',
             'supplier' => $supplier,
         ], 200);
     }
@@ -88,7 +88,7 @@ class SupplierController extends Controller
         $supplier = Supplier::find($id);
 
         if (! $supplier) {
-            return response()->json(['message' => 'Supplier not found'], 404);
+            return response()->json(['message' => 'Supplier Not Found'], 404);
         }
 
         $validated = $request->validate([
@@ -101,7 +101,7 @@ class SupplierController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Supplier updated successfully',
+            'message' => 'Supplier Updated Successfully',
             'supplier' => $supplier,
         ]);
     }
@@ -114,14 +114,14 @@ class SupplierController extends Controller
         $supplier = Supplier::find($id);
 
         if (! $supplier) {
-            return response()->json(['message' => 'Supplier not found'], 404);
+            return response()->json(['message' => 'Supplier Not Found'], 404);
         }
 
         $supplier->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Supplier deleted successfully',
+            'message' => 'Supplier Deleted Successfully',
         ]);
     }
 }

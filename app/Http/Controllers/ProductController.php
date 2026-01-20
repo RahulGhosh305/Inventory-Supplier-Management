@@ -16,14 +16,14 @@ class ProductController extends Controller
             $products = Product::all();
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Error occurred',
+                'message' => 'Error Occurred',
                 'error' => $e->getMessage(),
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Product retrieved successfully',
+            'message' => 'Product Retrieved Successfully',
             'products' => $products,
         ], 200);
     }
@@ -47,14 +47,14 @@ class ProductController extends Controller
             return response()->json($product, 201);
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Error occurred',
+                'message' => 'Error Occurred',
                 'error' => $e->getMessage(),
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Product created successfully',
+            'message' => 'Product Created Successfully',
             'product' => $product,
         ], 201);
     }
@@ -66,12 +66,12 @@ class ProductController extends Controller
     {
         $product = Product::find($id);
         if (! $product) {
-            return response()->json(['message' => 'Product not found'], 404);
+            return response()->json(['message' => 'Product Not Found'], 404);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Single Product retrieved successfully',
+            'message' => 'Single Product Retrieved Successfully',
             'product' => $product,
         ], 200);
     }
@@ -84,7 +84,7 @@ class ProductController extends Controller
         $product = Product::find($id);
 
         if (! $product) {
-            return response()->json(['message' => 'Product not found'], 404);
+            return response()->json(['message' => 'Product Not Found'], 404);
         }
 
         $validated = $request->validate([
@@ -99,7 +99,7 @@ class ProductController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Product updated successfully',
+            'message' => 'Product Updated Successfully',
             'product' => $product,
         ]);
     }
@@ -111,10 +111,10 @@ class ProductController extends Controller
     {
         $product = Product::find($id);
         if (! $product) {
-            return response()->json(['message' => 'Product not found'], 404);
+            return response()->json(['message' => 'Product Not Found'], 404);
         }
         $product->delete();
 
-        return response()->json(['success' => true, 'message' => 'Product deleted successfully'], 200);
+        return response()->json(['success' => true, 'message' => 'Product Deleted Successfully'], 200);
     }
 }
