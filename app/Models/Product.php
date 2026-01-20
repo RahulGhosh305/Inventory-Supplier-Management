@@ -16,4 +16,9 @@ class Product extends Model
         'quantity',
         'supplier_id',
     ];
+
+    public function supplier()
+    {
+        return $this->belongsTo(Supplier::class);
+    }
 }

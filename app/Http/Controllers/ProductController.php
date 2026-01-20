@@ -13,7 +13,7 @@ class ProductController extends Controller
     public function index()
     {
         try {
-            $products = Product::all();
+            $products = Product::with('supplier')->get();
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Error Occurred',
