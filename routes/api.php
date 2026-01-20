@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -17,3 +18,10 @@ Route::post('/supplier', [SupplierController::class, 'store']);
 Route::get('/supplier/{id}', [SupplierController::class, 'show']);
 Route::patch('/supplier/{id}', [SupplierController::class, 'update']);
 Route::delete('/supplier/{id}', [SupplierController::class, 'destroy']);
+
+// Route::apiResource('orders', OrderController::class);
+Route::get('/orders', [OrderController::class, 'index']);
+Route::post('/order', [OrderController::class, 'store']);
+Route::get('/order/{id}', [OrderController::class, 'show']);
+Route::patch('/order/{id}', [OrderController::class, 'update']);
+Route::delete('/order/{id}', [OrderController::class, 'destroy']);
