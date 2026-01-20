@@ -13,12 +13,16 @@ class Product extends Model
         'name',
         'description',
         'price',
-        'quantity',
         'supplier_id',
     ];
 
     public function supplier()
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function stock()
+    {
+        return $this->hasOne(Stock::class);
     }
 }

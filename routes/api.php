@@ -25,3 +25,10 @@ Route::post('/order', [OrderController::class, 'store']);
 Route::get('/order/{id}', [OrderController::class, 'show']);
 Route::patch('/order/{id}', [OrderController::class, 'update']);
 Route::delete('/order/{id}', [OrderController::class, 'destroy']);
+
+// Route::apiResource('stocks', Stock::class);
+Route::get('/stocks', [Stock::class, 'index']);
+Route::post('/stock', [Stock::class, 'store']);
+Route::get('/stock/{id}', [Stock::class, 'show']);
+Route::patch('/stock/{id}', [Stock::class, 'update']);
+Route::delete('/stock/{id}', [Stock::class, 'destroy']);
