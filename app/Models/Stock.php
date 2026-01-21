@@ -12,6 +12,7 @@ class Stock extends Model
     protected $fillable = [
         'product_id',
         'quantity',
+        'total_products_price',
     ];
 
     public function product()

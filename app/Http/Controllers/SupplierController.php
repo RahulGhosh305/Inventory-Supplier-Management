@@ -13,7 +13,7 @@ class SupplierController extends Controller
     public function index()
     {
         try {
-            $suppliers = Supplier::all();
+            $suppliers = Supplier::with('products')->get();
 
             return response()->json([
                 'success' => true,

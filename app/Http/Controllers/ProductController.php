@@ -75,6 +75,7 @@ class ProductController extends Controller
                 $stock = Stock::create([
                     'product_id' => $product->id,
                     'quantity' => $request->quantity,
+                    'total_products_price' => $request->price * $request->quantity,
                 ]);
 
                 StockLog::create([
@@ -132,6 +133,7 @@ class ProductController extends Controller
                         Stock::create([
                             'product_id' => $product->id,
                             'quantity' => $newQuantity,
+                            'total_products_price' => $product->price * $newQuantity,
                         ]);
                     }
 

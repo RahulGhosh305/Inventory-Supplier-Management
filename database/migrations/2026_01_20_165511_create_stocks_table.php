@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('product_id');
             $table->integer('quantity')->default(0);
+            $table->integer('total_products_price')->default(0);
             $table->timestamps();
 
             // Foreign key relation (optional but recommended)
