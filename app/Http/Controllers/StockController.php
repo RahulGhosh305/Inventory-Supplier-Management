@@ -48,9 +48,19 @@ class StockController extends Controller
      */
     public function update(Request $request, $productId)
     {
+
         $request->validate([
-            'quantity' => 'required|integer|min:0',
+            'quantity' => 'required|integer',
         ]);
+
+        $newQuantity = $request->quantity;
+
+        if ($newQuantity <= 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Stock quantity must be greater than zero',
+            ], 422);
+        }
 
         $product = Product::with('stock')->find($productId);
 
@@ -59,10 +69,9 @@ class StockController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($product, $request) {
+            DB::transaction(function () use ($product, $newQuantity) {
 
                 $oldQuantity = $product->stock ? $product->stock->quantity : 0;
-                $newQuantity = $request->quantity;
 
                 // Update or create stock
                 if ($product->stock) {
@@ -76,7 +85,7 @@ class StockController extends Controller
                     ]);
                 }
 
-                // Create stock log (always positive quantity_change)
+                // Create stock log
                 $difference = $newQuantity - $oldQuantity;
 
                 if ($difference != 0) {
@@ -89,14 +98,15 @@ class StockController extends Controller
             });
         } catch (\Exception $e) {
             return response()->json([
-                'message' => 'Error occurred while updating stock',
+                'success' => false,
+                'message' => 'Error Occurred While Updating Stock',
                 'error' => $e->getMessage(),
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Stock updated successfully',
+            'message' => 'Stock Updated Successfully',
             'stock' => $product->load('stock'),
         ]);
     }

@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StockLogController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
