@@ -25,4 +25,9 @@ class Product extends Model
     {
         return $this->hasOne(Stock::class);
     }
+
+    public function stockLogs()
+    {
+        return $this->hasMany(StockLog::class);
+    }
 }

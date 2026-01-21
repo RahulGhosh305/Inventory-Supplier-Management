@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Stock;
+use App\Models\StockLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -61,19 +63,26 @@ class ProductController extends Controller
         ]);
 
         try {
+            DB::transaction(function () use ($request, &$product) {
 
-            $product = Product::create([
-                'name' => $request->name,
-                'description' => $request->description,
-                'price' => $request->price,
-                'supplier_id' => $request->supplier_id,
-            ]);
+                $product = Product::create([
+                    'name' => $request->name,
+                    'description' => $request->description,
+                    'price' => $request->price,
+                    'supplier_id' => $request->supplier_id,
+                ]);
 
-            Stock::create([
-                'product_id' => $product->id,
-                'quantity' => $request->quantity,
-            ]);
+                $stock = Stock::create([
+                    'product_id' => $product->id,
+                    'quantity' => $request->quantity,
+                ]);
 
+                StockLog::create([
+                    'product_id' => $product->id,
+                    'quantity_change' => $request->quantity,
+                    'action' => 'added',
+                ]);
+            });
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Error Occurred While Creating Product',
@@ -108,18 +117,35 @@ class ProductController extends Controller
         ]);
 
         try {
-            $product->update($validated);
+            DB::transaction(function () use ($product, $validated) {
 
-            if (isset($validated['quantity'])) {
-                if ($product->stock) {
-                    $product->stock->update(['quantity' => $validated['quantity']]);
-                } else {
-                    Stock::create([
-                        'product_id' => $product->id,
-                        'quantity' => $validated['quantity'],
-                    ]);
+                $product->update($validated);
+
+                if (isset($validated['quantity'])) {
+                    $oldQuantity = $product->stock ? $product->stock->quantity : 0;
+                    $newQuantity = $validated['quantity'];
+
+                    // Update Stock
+                    if ($product->stock) {
+                        $product->stock->update(['quantity' => $newQuantity]);
+                    } else {
+                        Stock::create([
+                            'product_id' => $product->id,
+                            'quantity' => $newQuantity,
+                        ]);
+                    }
+
+                    // Create Stock Log
+                    $quantityChange = $newQuantity - $oldQuantity;
+                    if ($quantityChange != 0) {
+                        StockLog::create([
+                            'product_id' => $product->id,
+                            'quantity_change' => abs($quantityChange),
+                            'action' => $quantityChange > 0 ? 'added' : 'removed',
+                        ]);
+                    }
                 }
-            }
+            });
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Error Occurred While Updating Product',

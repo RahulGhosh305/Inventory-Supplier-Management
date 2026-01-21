@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StockLogController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,9 +27,6 @@ Route::get('/order/{id}', [OrderController::class, 'show']);
 Route::patch('/order/{id}', [OrderController::class, 'update']);
 Route::delete('/order/{id}', [OrderController::class, 'destroy']);
 
-// Route::apiResource('stocks', Stock::class);
-Route::get('/stocks', [Stock::class, 'index']);
-Route::post('/stock', [Stock::class, 'store']);
-Route::get('/stock/{id}', [Stock::class, 'show']);
-Route::patch('/stock/{id}', [Stock::class, 'update']);
-Route::delete('/stock/{id}', [Stock::class, 'destroy']);
+// Route::apiResource('stocks', StockLogController::class);
+Route::get('/stocks', [StockLogController::class, 'index']);
+Route::delete('/stock/{id}', [StockLogController::class, 'destroy']);
