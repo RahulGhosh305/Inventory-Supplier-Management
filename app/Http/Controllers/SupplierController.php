@@ -68,7 +68,7 @@ class SupplierController extends Controller
      */
     public function show(string $id)
     {
-        $supplier = Supplier::find($id);
+        $supplier = Supplier::with('products')->find($id);
         if (! $supplier) {
             return response()->json(['message' => 'Supplier Not Found'], 404);
         }
