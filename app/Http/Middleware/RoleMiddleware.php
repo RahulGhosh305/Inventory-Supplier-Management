@@ -20,7 +20,7 @@ class RoleMiddleware
             return response()->json(['message' => 'Unauthenticated'], 401);
         }
 
-        if (! in_array($user->role, $roles, true)) {
+        if (! in_array($user->role->value, $roles, true)) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
 
