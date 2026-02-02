@@ -7,12 +7,63 @@ use App\Models\Stock;
 use App\Models\StockLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use OpenApi\Attributes as OA;
 
+#[OA\Tag(name: 'Stocks')]
 class StockController extends Controller
 {
     /**
-     * Display all stocks
-     */
+     ** STOCKS LISTING
+     **/
+    #[OA\Get(
+        path: '/stocks',
+        tags: ['Stocks'],
+        summary: 'Get All Stocks',
+        description: 'Retrieve all stocks with their associated product details',
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Stocks Retrieved Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Stocks Retrieved Successfully'),
+                        new OA\Property(
+                            property: 'stocks',
+                            type: 'array',
+                            items: new OA\Items(
+                                type: 'object',
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'integer', example: 1),
+                                    new OA\Property(property: 'product_id', type: 'integer', example: 1),
+                                    new OA\Property(property: 'quantity', type: 'integer', example: 50),
+                                    new OA\Property(
+                                        property: 'product',
+                                        type: 'object',
+                                        properties: [
+                                            new OA\Property(property: 'id', type: 'integer', example : 1),
+                                            new OA\Property(property: 'name', type: 'string', example : 'Product A'),
+                                            new OA\Property(property: 'price', type: 'number', format: 'float', example : 250.50),
+                                        ]
+                                    ),
+                                ]
+                            )
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 500,
+                description : 'Server Error',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'message', type: 'string', example: 'Error Occurred'),
+                        new OA\Property(property: 'error', type: 'string', example: 'Database connection failed'),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function index()
     {
         $stocks = Stock::with('product')->get();
@@ -25,8 +76,63 @@ class StockController extends Controller
     }
 
     /**
-     * Show stock for a single product
-     */
+     ** SHOW
+     **/
+    #[OA\Get(
+        path: '/stock/{product_id}',
+        tags: ['Stocks'],
+        summary: 'Get Stock for a Product',
+        description: 'Retrieve stock details for a specific product',
+        parameters: [
+            new OA\Parameter(
+                name: 'product_id',
+                in: 'path',
+                required: true,
+                description: 'Product ID',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Stock Retrieved Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Stock Retrieved Successfully'),
+                        new OA\Property(
+                            property: 'stock',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example : 1),
+                                new OA\Property(property: 'product_id', type: 'integer', example : 1),
+                                new OA\Property(property: 'quantity', type: 'integer', example : 50),
+                                new OA\Property(
+                                    property: 'product',
+                                    type: 'object',
+                                    properties : [
+                                        new OA\Property(property: 'id', type: 'integer', example : 1),
+                                        new OA\Property(property: 'name', type: 'string', example : 'Product A'),
+                                        new OA\Property(property: 'price', type: 'number', format: 'float', example : 250.50),
+                                    ]
+                                ),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 404,
+                description : 'Stock Not Found',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'success', type: 'boolean', example: false),
+                        new OA\Property(property: 'message', type: 'string', example: 'Stock Not Found'),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function show($productId)
     {
         $stock = Stock::with('product')->where('product_id', $productId)->first();
@@ -43,9 +149,72 @@ class StockController extends Controller
     }
 
     /**
-     * Update stock quantity
-     * Auto create stock log
-     */
+     ** UPDARE
+     **/
+    #[OA\Put(
+        path: '/stock/{product_id}',
+        tags: ['Stocks'],
+        summary: 'Update Stock Quantity',
+        description: 'Update the quantity of stock for a specific product',
+        parameters: [
+            new OA\Parameter(
+                name: 'product_id',
+                in: 'path',
+                required: true,
+                description: 'Product ID',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'quantity', type: 'integer', example : 100),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response : 200,
+                description : 'Stock Updated Successfully',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'success', type: 'boolean', example : true),
+                        new OA\Property(property: 'message', type: 'string', example : 'Stock Updated Successfully'),
+                        new OA\Property(
+                            property : 'stock',
+                            type : 'object',
+                            properties : [
+                                new OA\Property(property : 'id', type : 'integer', example : 1),
+                                new OA\Property(property : 'product_id', type : 'integer', example : 1),
+                                new OA\Property(property : 'quantity', type : 'integer', example : 100),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 422,
+                description : 'Validation Error',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'success', type: 'boolean', example: false),
+                        new OA\Property(property: 'message', type: 'string', example: 'Stock quantity must be greater than zero'),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 500,
+                description : 'Server Error',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'success', type: 'boolean', example: false),
+                        new OA\Property(property: 'message', type: 'string', example: 'Error Occurred While Updating Stock'),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function update(Request $request, $productId)
     {
 
@@ -112,8 +281,45 @@ class StockController extends Controller
     }
 
     /**
-     * Delete stock
-     */
+     ** DELETE
+     **/
+    #[OA\Delete(
+        path: '/stock/{productId}',
+        tags: ['Stocks'],
+        summary: 'Delete Stock',
+        description: 'Delete the stock for a specific product',
+        parameters: [
+            new OA\Parameter(
+                name: 'productId',
+                in: 'path',
+                required: true,
+                description: 'Product ID',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Stock Deleted Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Stock Deleted Successfully'),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 404,
+                description : 'Stock Not Found',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'success', type: 'boolean', example: false),
+                        new OA\Property(property: 'message', type: 'string', example: 'Stock Not Found'),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function destroy($productId)
     {
         $product = Product::with('stock')->find($productId);

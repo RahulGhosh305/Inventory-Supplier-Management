@@ -4,12 +4,42 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
+#[OA\Tag(name: 'Users')]
 class UserController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     */
+     ** USERS
+     **/
+    #[OA\Get(
+        path: '/users',
+        tags: ['Users'],
+        summary: 'Get All Users',
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Users Retrieved Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Users Retrieved Successfully'),
+                        new OA\Property(
+                            property: 'users',
+                            type: 'array',
+                            items: new OA\Items(
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'integer'),
+                                    new OA\Property(property: 'name', type: 'string'),
+                                    new OA\Property(property: 'email', type: 'string'),
+                                ]
+                            )
+                        ),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function index()
     {
         $users = User::all();
@@ -22,32 +52,32 @@ class UserController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
-     */
+     ** STORE
+     **/
     public function store(Request $request)
     {
         //
     }
 
     /**
-     * Display the specified resource.
-     */
+     ** SHOW
+     **/
     public function show(string $id)
     {
         //
     }
 
     /**
-     * Update the specified resource in storage.
-     */
+     ** UPDATE
+     **/
     public function update(Request $request, string $id)
     {
         //
     }
 
     /**
-     * Remove the specified resource from storage.
-     */
+     ** DELETE
+     **/
     public function destroy(string $id)
     {
         //

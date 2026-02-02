@@ -7,12 +7,72 @@ use App\Models\Stock;
 use App\Models\StockLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use OpenApi\Attributes as OA;
 
+#[OA\Tag(name: 'Products')]
 class ProductController extends Controller
 {
     /**
-     * Display a listing of the products with supplier and stock info.
-     */
+     ** PRODUCTS LIST
+     **/
+    #[OA\Get(
+        path: '/products',
+        tags: ['Products'],
+        summary: 'Get All Products',
+        description: 'Retrieve all products with their supplier and stock details',
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Products Retrieved Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Products Retrieved Successfully'),
+                        new OA\Property(
+                            property: 'products',
+                            type: 'array',
+                            items: new OA\Items(
+                                type: 'object',
+                                properties: [
+                                    new OA\Property(property: 'id', type: 'integer', example: 1),
+                                    new OA\Property(property: 'name', type: 'string', example: 'Product A'),
+                                    new OA\Property(property: 'price', type: 'number', format: 'float', example: 250.50),
+                                    new OA\Property(
+                                        property: 'supplier',
+                                        type: 'object',
+                                        properties: [
+                                            new OA\Property(property: 'id', type: 'integer', example: 1),
+                                            new OA\Property(property: 'name', type: 'string', example: 'Supplier X'),
+                                            new OA\Property(property: 'email', type: 'string', example: 'supplier@example.com'),
+                                        ]
+                                    ),
+                                    new OA\Property(
+                                        property: 'stock',
+                                        type: 'object',
+                                        properties: [
+                                            new OA\Property(property: 'id', type: 'integer', example: 1),
+                                            new OA\Property(property: 'quantity', type: 'integer', example: 50),
+                                            new OA\Property(property: 'warehouse_location', type: 'string', example: 'Warehouse A'),
+                                        ]
+                                    ),
+                                ]
+                            )
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 500,
+                description: 'Server Error',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'message', type: 'string', example: 'Error Occurred'),
+                        new OA\Property(property: 'error', type: 'string', example: 'Database connection failed'),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function index()
     {
         try {
@@ -32,8 +92,72 @@ class ProductController extends Controller
     }
 
     /**
-     * Show a single product with stock and supplier.
-     */
+     ** SHOW
+     **/
+    #[OA\Get(
+        path: '/api/products/{id}',
+        tags: ['Products'],
+        summary: 'Get Single Product',
+        description: 'Retrieve a single product by its ID, including supplier and stock details',
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'Product ID',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Product Retrieved Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Product Retrieved Successfully'),
+                        new OA\Property(
+                            property: 'product',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example: 1),
+                                new OA\Property(property: 'name', type: 'string', example: 'Product A'),
+                                new OA\Property(property: 'price', type: 'number', format: 'float', example: 250.50),
+                                new OA\Property(
+                                    property: 'supplier',
+                                    type: 'object',
+                                    properties: [
+                                        new OA\Property(property: 'id', type: 'integer', example: 1),
+                                        new OA\Property(property: 'name', type: 'string', example: 'Supplier X'),
+                                        new OA\Property(property: 'email', type: 'string', example: 'supplier@example.com'),
+                                    ]
+                                ),
+                                new OA\Property(
+                                    property: 'stock',
+                                    type: 'object',
+                                    properties: [
+                                        new OA\Property(property: 'id', type: 'integer', example: 1),
+                                        new OA\Property(property: 'quantity', type: 'integer', example: 50),
+                                        new OA\Property(property: 'warehouse_location', type: 'string', example: 'Warehouse A'),
+                                    ]
+                                ),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: 'Product Not Found',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: false),
+                        new OA\Property(property: 'message', type: 'string', example: 'Product Not Found'),
+                    ]
+                )
+            ),
+        ]
+    )]
     public function show($id)
     {
         $product = Product::with(['stock', 'supplier'])->find($id);
@@ -50,8 +174,54 @@ class ProductController extends Controller
     }
 
     /**
-     * Store a newly created product and its stock.
-     */
+     ** STORE
+     **/
+    #[OA\Post(
+        path: '/product',
+        tags: ['Products'],
+        summary: 'Create New Product',
+        description: 'Create a new product with name, description, price, quantity and supplier_id',
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['name', 'price', 'quantity', 'supplier_id'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string', example: 'Product A'),
+                    new OA\Property(property: 'description', type: 'string', example: 'Description of Product A'),
+                    new OA\Property(property: 'price', type: 'number', format: 'float', example: 250.50),
+                    new OA\Property(property: 'quantity', type: 'integer', example: 50),
+                    new OA\Property(property: 'supplier_id', type: 'integer', example: 1),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 201,
+                description: 'Product Created Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Product Created Successfully'),
+                        new OA\Property(
+                            property: 'product',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer'),
+                                new OA\Property(property: 'name', type: 'string'),
+                                new OA\Property(property: 'description', type: 'string'),
+                                new OA\Property(property: 'price', type: 'number'),
+                                new OA\Property(property: 'supplier_id', type: 'integer'),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 422,
+                description : 'Validation Error'
+            ),
+        ]
+    )]
     public function store(Request $request)
     {
         $request->validate([
@@ -99,8 +269,63 @@ class ProductController extends Controller
     }
 
     /**
-     * Update the specified product and its stock.
-     */
+     ** UPDATE
+     **/
+    #[OA\Put(
+        path: '/products/{id}',
+        tags: ['Products'],
+        summary: 'Update Product',
+        description: 'Update an existing product with new details',
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'Product ID',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['name', 'price', 'quantity', 'supplier_id'],
+                properties: [
+                    new OA\Property(property: 'name', type: 'string', example: 'Updated Product Name'),
+                    new OA\Property(property: 'description', type: 'string', example: 'Updated Product Description'),
+                    new OA\Property(property: 'price', type: 'number', format: 'float', example : 250.50),
+                    new OA\Property(property: 'quantity', type: 'integer', example : 50),
+                    new OA\Property(property: 'supplier_id', type: 'integer', example : 1),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response : 200,
+                description : 'Product Updated Successfully',
+                content : new OA\JsonContent(
+                    properties : [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Product Updated Successfully'),
+                        new OA\Property(
+                            property: 'product',
+                            type: 'object',
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer'),
+                                new OA\Property(property: 'name', type: 'string'),
+                                new OA\Property(property: 'description', type: 'string'),
+                                new OA\Property(property: 'price', type: 'number'),
+                                new OA\Property(property: 'supplier_id', type: 'integer'),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 422,
+                description : 'Validation Error'
+            ),
+        ]
+    )]
     public function update(Request $request, $id)
     {
         $product = Product::with('stock')->find($id);
@@ -163,8 +388,39 @@ class ProductController extends Controller
     }
 
     /**
-     * Remove the specified product.
-     */
+     ** REMOVE
+     **/
+    #[OA\Delete(
+        path: '/products/{id}',
+        tags: ['Products'],
+        summary: 'Delete Product',
+        description: 'Delete a product by its ID',
+        parameters: [
+            new OA\Parameter(
+                name: 'id',
+                in: 'path',
+                required: true,
+                description: 'Product ID',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Product Deleted Successfully',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'success', type: 'boolean', example: true),
+                        new OA\Property(property: 'message', type: 'string', example: 'Product Deleted Successfully'),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response : 404,
+                description : 'Product Not Found'
+            ),
+        ]
+    )]
     public function destroy($id)
     {
         $product = Product::find($id);
